@@ -13,7 +13,7 @@ RUN npm run build
 FROM mcr.microsoft.com/powershell:lts-7.4-alpine-3.17 AS runner
 
 WORKDIR /app
-RUN apk add --no-libc nodejs npm icu-libs
+RUN apk add --no-cache nodejs npm icu-libs
 
 COPY package.json ./
 RUN npm install --only=production
