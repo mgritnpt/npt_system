@@ -1,10 +1,11 @@
 version: '3.8'
 
 services:
-  # 1. MS SQL Server Container (Optional: Remove if connecting to existing NPT-UIPATH Server)
+  # 1. MS SQL Server Container (Optional: Remove if connecting to existing external NPT-UIPATH Server)
   mssql:
     image: mcr.microsoft.com/mssql/server:2022-latest
     container_name: enterprise-mssql
+    user: root # Fix SQL Server 2022 non-root volume permission error (HRESULT 0x80070005 Access is denied)
     environment:
       - ACCEPT_EULA=Y
       - MSSQL_SA_PASSWORD=${DB_PASSWORD:-YourStrongPassword123!}
