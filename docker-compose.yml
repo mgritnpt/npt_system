@@ -1,7 +1,7 @@
 version: '3.8'
 
 services:
-  # 1. MS SQL Server Container (Optional: Remove if connecting to existing external NPT-UIPATH Server)
+  # 1. MS SQL Server Container (Optional: Remove if connecting to existing external SQL Server 172.12.21.11)
   mssql:
     image: mcr.microsoft.com/mssql/server:2022-latest
     container_name: enterprise-mssql
@@ -25,7 +25,7 @@ services:
     container_name: enterprise-api
     environment:
       - PORT=4000
-      - DB_SERVER=${DB_SERVER:-mssql}
+      - DB_SERVER=${DB_SERVER:-172.12.21.11}
       - DB_PORT=${DB_PORT:-1433}
       - DB_NAME=${DB_NAME:-NPT_App_Dev}
       - DB_DOMAIN=${DB_DOMAIN:-NPT}
