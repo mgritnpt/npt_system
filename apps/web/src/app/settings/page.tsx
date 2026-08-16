@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { Database, Server, Mail, Save, CheckCircle2, Hash, RefreshCw, Key, ShieldAlert, Loader2, AlertTriangle } from 'lucide-react';
+import { Database, Server, Mail, Save, CheckCircle2, Hash, RefreshCw, Key, ShieldAlert, Loader2, AlertTriangle, Eye, EyeOff } from 'lucide-react';
 
 export default function SettingsPage() {
   const [ldapConfig, setLdapConfig] = useState({
@@ -9,16 +9,18 @@ export default function SettingsPage() {
     port: '389',
     baseDN: 'DC=npt,DC=local',
     rootDN: 'CN=Administrator,CN=Users,DC=npt,DC=local',
-    bindPassword: '••••••••••••',
+    bindPassword: '*Adm@npt',
     loginField: 'samaccountname',
     domain: 'npt.local',
   });
 
+  const [showPassword, setShowPassword] = useState(false);
+
   const [dbConfig, setDbConfig] = useState({
-    server: 'localhost',
+    server: '172.12.21.11',
     port: '1433',
-    database: 'EnterpriseReqDB',
-    user: 'sa',
+    database: 'NPT_App_Dev',
+    user: 'NPT\\ittest',
     password: '••••••••••••',
     encrypt: 'false',
   });
@@ -62,7 +64,7 @@ export default function SettingsPage() {
   const [savedMsg, setSavedMsg] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
 
-  // Fetch Settings & Running Rules on Mount from MS SQL Server
+  // Fetch Settings & Running Rules on Mount from MS SQL Server (NPT_App_Dev)
   useEffect(() => {
     async function loadSettings() {
       setLoading(true);
@@ -70,7 +72,7 @@ export default function SettingsPage() {
         const token = localStorage.getItem('token') || '';
         const headers = { 'Authorization': token ? `Bearer ${token}` : '' };
 
-        // Fetch AppSettings
+        // Fetch AppSettings from dbo.AppSettings in MSSQL
         const settingsRes = await fetch('http://localhost:4000/api/settings', { headers });
         if (settingsRes.ok) {
           const settingsData = await settingsRes.json();
@@ -90,6 +92,7 @@ export default function SettingsPage() {
             }
             if (map['LDAP_BASE_DN']) setLdapConfig(prev => ({ ...prev, baseDN: map['LDAP_BASE_DN'] }));
             if (map['LDAP_BIND_USER']) setLdapConfig(prev => ({ ...prev, rootDN: map['LDAP_BIND_USER'] }));
+            if (map['LDAP_BIND_PASSWORD']) setLdapConfig(prev => ({ ...prev, bindPassword: map['LDAP_BIND_PASSWORD'] }));
             if (map['LDAP_LOGIN_FIELD']) setLdapConfig(prev => ({ ...prev, loginField: map['LDAP_LOGIN_FIELD'] }));
             if (map['LDAP_DOMAIN']) setLdapConfig(prev => ({ ...prev, domain: map['LDAP_DOMAIN'] }));
 
@@ -104,7 +107,7 @@ export default function SettingsPage() {
           }
         }
 
-        // Fetch Numbering Rules
+        // Fetch Numbering Rules from dbo.SystemNumberings
         const numberingsRes = await fetch('http://localhost:4000/api/admin/numberings', { headers });
         if (numberingsRes.ok) {
           const numberingsData = await numberingsRes.json();
@@ -146,11 +149,12 @@ export default function SettingsPage() {
 
       const fullLdapUrl = `ldap://${ldapConfig.server}:${ldapConfig.port}`;
 
-      // 1. Save AppSettings to MSSQL
+      // 1. Save AppSettings to MSSQL dbo.AppSettings
       const settingsPayload = [
         { category: 'LDAP', key: 'LDAP_URL', value: fullLdapUrl, description: 'LDAP Server URL' },
         { category: 'LDAP', key: 'LDAP_BASE_DN', value: ldapConfig.baseDN, description: 'Base DN' },
         { category: 'LDAP', key: 'LDAP_BIND_USER', value: ldapConfig.rootDN, description: 'RootDN for non-anonymous binds' },
+        { category: 'LDAP', key: 'LDAP_BIND_PASSWORD', value: ldapConfig.bindPassword, description: 'RootDN Password for binds' },
         { category: 'LDAP', key: 'LDAP_LOGIN_FIELD', value: ldapConfig.loginField, description: 'Login Field' },
         { category: 'LDAP', key: 'LDAP_DOMAIN', value: ldapConfig.domain, description: 'Active Directory Domain Name' },
         { category: 'DATABASE', key: 'DB_SERVER', value: dbConfig.server, description: 'MSSQL DB Server' },
@@ -187,7 +191,7 @@ export default function SettingsPage() {
       }
 
       setSaving(false);
-      setSavedMsg('บันทึกการตั้งค่า LDAP (NPT 192.168.1.102), MSSQL, SMTP และ Running Key Master ลงฐานข้อมูลสำเร็จ!');
+      setSavedMsg('บันทึกการตั้งค่า LDAP (NPT Active Directory), MSSQL และ Master Settings ลงตาราง dbo.AppSettings สำเร็จ!');
       setTimeout(() => setSavedMsg(''), 4000);
     } catch (err: any) {
       setSaving(false);
@@ -224,20 +228,20 @@ export default function SettingsPage() {
         {loading && (
           <div className="flex items-center space-x-2 text-xs text-cyan-400 font-mono">
             <Loader2 className="w-4 h-4 animate-spin" />
-            <span>กำลังโหลดการตั้งค่าจาก MSSQL...</span>
+            <span>กำลังโหลดการตั้งค่าจาก MSSQL (dbo.AppSettings)...</span>
           </div>
         )}
       </div>
 
       {savedMsg && (
-        <div className="bg-emerald-950/50 border border-emerald-700 text-emerald-300 px-4 py-3 rounded-lg flex items-center space-x-2 text-sm">
+        <div className="bg-emerald-950/50 border border-emerald-700 text-emerald-300 px-4 py-3 rounded-lg flex items-center space-x-2 text-sm animate-in fade-in">
           <CheckCircle2 className="w-5 h-5 text-emerald-400" />
           <span>{savedMsg}</span>
         </div>
       )}
 
       {errorMsg && (
-        <div className="bg-red-950/50 border border-red-700 text-red-300 px-4 py-3 rounded-lg flex items-center space-x-2 text-sm">
+        <div className="bg-red-950/50 border border-red-700 text-red-300 px-4 py-3 rounded-lg flex items-center space-x-2 text-sm animate-in fade-in">
           <AlertTriangle className="w-5 h-5 text-red-400" />
           <span>{errorMsg}</span>
         </div>
@@ -289,6 +293,18 @@ export default function SettingsPage() {
             </div>
 
             <div>
+              <label className="block text-xs font-semibold text-slate-300 mb-1">Domain Name</label>
+              <input
+                type="text"
+                value={ldapConfig.domain}
+                onChange={(e) => setLdapConfig({ ...ldapConfig, domain: e.target.value })}
+                placeholder="npt.local"
+                className="w-full px-3.5 py-2 bg-slate-900 border border-slate-700 rounded-lg text-slate-100 font-mono text-xs"
+                required
+              />
+            </div>
+
+            <div>
               <label className="block text-xs font-semibold text-slate-300 mb-1">Login field</label>
               <input
                 type="text"
@@ -300,7 +316,7 @@ export default function SettingsPage() {
               />
             </div>
 
-            <div className="md:col-span-2">
+            <div>
               <label className="block text-xs font-semibold text-slate-300 mb-1">RootDN (for non anonymous binds)</label>
               <input
                 type="text"
@@ -310,6 +326,27 @@ export default function SettingsPage() {
                 className="w-full px-3.5 py-2 bg-slate-900 border border-slate-700 rounded-lg text-amber-300 font-mono text-xs"
                 required
               />
+            </div>
+
+            <div className="md:col-span-2">
+              <label className="block text-xs font-semibold text-slate-300 mb-1">RootDN Password (รหัสผ่าน RootDN)</label>
+              <div className="relative">
+                <input
+                  type={showPassword ? 'text' : 'password'}
+                  value={ldapConfig.bindPassword}
+                  onChange={(e) => setLdapConfig({ ...ldapConfig, bindPassword: e.target.value })}
+                  placeholder="*Adm@npt"
+                  className="w-full px-3.5 py-2 pr-10 bg-slate-900 border border-slate-700 rounded-lg text-amber-200 font-mono text-xs"
+                  required
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  className="absolute right-3 top-2.5 text-slate-400 hover:text-slate-200"
+                >
+                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                </button>
+              </div>
             </div>
           </div>
         </div>
