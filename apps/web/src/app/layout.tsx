@@ -1,13 +1,6 @@
 import type { Metadata } from 'next';
-import { Prompt } from 'next/font/google';
 import './globals.css';
 import Sidebar from '@/components/sidebar';
-
-const promptFont = Prompt({
-  weight: ['300', '400', '500', '600', '700'],
-  subsets: ['latin', 'thai'],
-  display: 'swap',
-});
 
 export const metadata: Metadata = {
   title: 'Nippon Paint Thailand - Enterprise Portal & Approval Automation',
@@ -20,7 +13,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="th" className={promptFont.className}>
+    <html lang="th">
       <body className="bg-slate-950 text-slate-100 min-h-screen flex antialiased">
         {/* Left Navigation Sidebar (Nippon Paint Thailand Enterprise Style) */}
         <Sidebar />
